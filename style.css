@@ -1,0 +1,138 @@
+body {
+    background-color: #0d0221;
+    color: #bc6ff1;
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    margin: 0;
+    padding-top: 50px;
+    overflow-x: hidden; 
+}
+
+h1 {
+    color: #892cdc;
+    text-shadow: 0 0 15px #892cdc;
+    font-size: 3rem;
+}
+
+#lobby {
+    margin-top: 100px;
+}
+
+.lobby-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.menu-btn {
+    width: 250px;
+    padding: 15px;
+    background: #1a0a33;
+    border: 3px solid #52057b;
+    color: #bc6ff1;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.menu-btn:hover {
+    box-shadow: 0 0 20px #892cdc;
+    border-color: #bc6ff1;
+    transform: scale(1.05);
+}
+
+.score-board {
+    font-size: 1.5rem;
+    margin-bottom: 30px;
+    color: #fdf6fd;
+    text-shadow: 0 0 5px #bc6ff1;
+}
+
+.choices-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+.choice-card {
+    background: #1a0a33;
+    border: 3px solid #52057b;
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 200px;
+}
+
+.choice-card:hover {
+    transform: scale(1.05);
+    border-color: #bc6ff1;
+}
+
+.choice-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+.shake {
+    animation: shake-animation 0.4s ease-in-out;
+    border-color: #ff0055 !important;
+}
+
+@keyframes shake-animation {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.reset-btn {
+    padding: 10px 20px;
+    background: transparent;
+    border: 2px solid #892cdc;
+    color: #fff;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.reset-btn:hover {
+    background: #892cdc;
+}
+
+#result-display {
+    margin-top: 30px;
+    font-size: 2rem;
+    min-height: 60px;
+    text-shadow: 0 0 10px #bc6ff1;
+}
+
+#turn-indicator {
+    color: #00ff88;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+}
+
+#comp-choice-anim {
+    position: fixed;
+    bottom: -400px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background: rgba(26, 10, 51, 0.95);
+    border: 3px solid #bc6ff1;
+    border-radius: 20px;
+    padding: 10px;
+}

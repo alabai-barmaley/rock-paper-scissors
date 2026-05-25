@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="lobby">
+        <h1>КАМЕНЬ НОЖНИЦЫ БУМАГА</h1>
+        <div class="lobby-buttons">
+            <button class="menu-btn" onclick="startMode('bot')">ИГРА С БОТОМ</button>
+            <button class="menu-btn" onclick="startMode('friend')">ИГРА С ДРУГОМ</button>
+        </div>
+    </div>
+
+    <div id="game-screen" style="display: none;">
+        <h1 id="game-title">КАМЕНЬ НОЖНИЦЫ БУМАГА</h1>
+        
+        <div class="score-board">
+            ИГРОК 1: <span id="user-score">0</span> | 
+            НИЧЬИ: <span id="draw-score">0</span> | 
+            <span id="p2-label">БОТ</span>: <span id="comp-score">0</span>
+        </div>
+
+        <h2 id="turn-indicator"></h2>
+
+        <div class="choices-container">
+            <div class="choice-card" id="btn-камень" onclick="handleChoice('камень')">
+                <img src="Камень.png" alt="Камень">
+                <div class="choice-label">Камень</div>
+            </div>
+
+            <div class="choice-card" id="btn-ножницы" onclick="handleChoice('ножницы')">
+                <img src="Ножницы.png" alt="Ножницы">
+                <div class="choice-label">Ножницы</div>
+            </div>
+
+            <div class="choice-card" id="btn-бумага" onclick="handleChoice('бумага')">
+                <img src="Бумага.png" alt="Бумага">
+                <div class="choice-label">Бумага</div>
+            </div>
+        </div>
+
+        <div id="result-display">Выберите свой ход!</div>
+
+        <div class="controls">
+            <button id="fight-btn" class="reset-btn" style="display: none;" onclick="processFriendFight()">СРАЗИТЬСЯ!</button>
+            <button class="reset-btn" onclick="resetGame()">СБРОС СЧЕТА</button>
+            <button class="reset-btn" onclick="backToLobby()">В ЛОББИ</button>
+        </div>
+    </div>
+
+    <div id="comp-choice-anim">
+        <div id="anim-label" style="font-size: 0.8rem; margin-bottom: 5px;">ВЫБОР БОТА:</div>
+        <img id="comp-anim-img" src="" style="width: 150px; height: 150px; object-fit: contain;">
+    </div>
+
+        <script>
+        let userScore = 0;
+        let compScore = 0;
+        let drawScore = 0;
+        let gameMode = 'bot'; 
+        let p1Choice = null;
+        let p2Choice = null;
+        let currentPlayer = 1;
+
+        function startMode(mode) {
+            gameMode = mode;
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('p2-label').innerText = (mode === 'bot') ? 'БОТ' : 'ИГРОК 2';
+            resetGame();
+            updateTurnIndicator();
+        }
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turn-indicator');
+            if (gameMode === 'bot') {
+                indicator.innerText = "";
+            } else {
+                indicator.innerText = `ХОД ИГРОКА ${currentPlayer}`;
+            }
+        }
+
+        function handleChoice(choice) {
+            if (gameMode === 'bot') {
+                playWithBot(choice);
+            } else {
+                if (currentPlayer === 1) {
+                    p1Choice = choice;
+                    currentPlayer = 2;
+                    document.getElementById('result-display').innerText = "Игрок 1 выбрал. Очередь Игрока 2!";
+                    updateTurnIndicator();
+                } else {
+                    p2Choice = choice;
+                    document.getElementById('result-display').innerText = "Оба игрока выбрали! Нажмите Сразиться!";
+                    document.getElementById('fight-btn').style.display = 'inline-block';
+                }
+            }
+        }
+
+        function playWithBot(userChoice) {
+            const choices = ['камень', 'ножницы', 'бумага'];
+            const compChoice = choices[Math.floor(Math.random() * 3)];
+            showBotAnim(compChoice);
+            compare(userChoice, compChoice);
+        }
+
+        function processFriendFight() {
+            document.getElementById('fight-btn').style.display = 'none';
+            showBotAnim(p2Choice, "ВЫБОР ИГРОКА 2:");
+            compare(p1Choice, p2Choice);
+            p1Choice = null;
+            p2Choice = null;
+            currentPlayer = 1;
+            updateTurnIndicator();
+        }
+
+        function compare(choice1, choice2) {
+            const resultDiv = document.getElementById('result-display');
+            document.querySelectorAll('.choice-card').forEach(card => card.classList.remove('shake'));
+
+            if (choice1 === choice2) {
+                drawScore++;
+                resultDiv.innerText = `НИЧЬЯ! ОБА ВЫБРАЛИ ${choice1.toUpperCase()}`;
+                resultDiv.style.color = "#fff";
+            } else if (
+                (choice1 === 'камень' && choice2 === 'ножницы') ||
+                (choice1 === 'ножницы' && choice2 === 'бумага') ||
+                (choice1 === 'бумага' && choice2 === 'камень')
+            ) {
+                userScore++;
+                resultDiv.innerText = `ИГРОК 1 ВЫИГРАЛ! ${choice1.toUpperCase()} БЬЕТ ${choice2.toUpperCase()}`;
+                resultDiv.style.color = "#00ff88"; 
+            } else {
+                compScore++;
+                const p2Name = (gameMode === 'bot') ? 'БОТ' : 'ИГРОК 2';
+                resultDiv.innerText = `${p2Name} ВЫИГРАЛ! ${choice2.toUpperCase()} БЬЕТ ${choice1.toUpperCase()}`;
+                resultDiv.style.color = "#ff0055"; 
+                document.getElementById(`btn-${choice1}`).classList.add('shake');
+            }
+
+            document.getElementById('user-score').innerText = userScore;
+            document.getElementById('comp-score').innerText = compScore;
+            document.getElementById('draw-score').innerText = drawScore;
+        }
+
+        function showBotAnim(choice, label = "ВЫБОР БОТА:") {
+            const animBox = document.getElementById('comp-choice-anim');
+            const animImg = document.getElementById('comp-anim-img');
+            document.getElementById('anim-label').innerText = label;
+            
+            const fileName = choice.charAt(0).toUpperCase() + choice.slice(1) + ".png";
+            animImg.src = fileName;
+
+           animBox.animate([
+        { bottom: '-400px' },
+        { bottom: '20px' }
+    ], { duration: 500, fill: 'forwards', easing: 'ease-out' });
+
+    // ТАЙМЕР ДОЛЖЕН БЫТЬ ВНУТРИ ФУНКЦИИ
+    setTimeout(() => {
+        animBox.animate([
+            { bottom: '20px' },
+            { bottom: '-400px' }
+        ], { duration: 500, fill: 'forwards', easing: 'ease-in' });
+    }, 3000); 
+}
+        function resetGame() {
+            userScore = 0;
+            compScore = 0;
+            drawScore = 0;
+            p1Choice = null;
+            p2Choice = null;
+            currentPlayer = 1;
+            document.getElementById('user-score').innerText = 0;
+            document.getElementById('comp-score').innerText = 0;
+            document.getElementById('draw-score').innerText = 0;
+            document.getElementById('result-display').innerText = "Счет обнулен!";
+            document.getElementById('fight-btn').style.display = 'none';
+            updateTurnIndicator();
+        }
+
+        function backToLobby() {
+            document.getElementById('lobby').style.display = 'block';
+            document.getElementById('game-screen').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
